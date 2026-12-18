@@ -1,0 +1,23 @@
+# Cloudflare Tunnel Configuration Template for existing tunnel:
+#   Tunnel Name: handaan-production
+#   Tunnel ID:   f10a775a-bf32-4bf7-ade8-2a9186c9cb57
+#
+# Note: If you run cloudflared with `--token` / `--token-file` (remotely-managed tunnel),
+# ingress routes are configured in the Cloudflare Zero Trust Dashboard instead of this file.
+# If you run cloudflared with a local credentials JSON file, copy this file to
+# `%USERPROFILE%\.cloudflared\config.yml` or `/etc/cloudflared/config.yml`.
+# Never commit credentials JSON files or tunnel tokens to source control.
+
+tunnel: f10a775a-bf32-4bf7-ade8-2a9186c9cb57
+credentials-file: <USERPROFILE>\.cloudflared\f10a775a-bf32-4bf7-ade8-2a9186c9cb57.json
+
+ingress:
+  # Public API hostname -> local FastAPI service ONLY
+  - hostname: handaan.linkpc.net
+    service: http://127.0.0.1:8000
+    originRequest:
+      connectTimeout: 10s
+      noTLSVerify: false
+
+  # Catch-all rule (required by cloudflared). Ollama (11434) and PostgreSQL (5432) are NEVER exposed.
+  - service: http_status:404

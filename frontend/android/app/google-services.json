@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "331119982264",
+    "project_id": "handaan-ba515",
+    "storage_bucket": "handaan-ba515.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:331119982264:android:b2292763b7ba3d1182664d",
+        "android_client_info": {
+          "package_name": "com.example.frontend"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBLfQHjsK70mlj8JRR7MGr2FIKao64MNDM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

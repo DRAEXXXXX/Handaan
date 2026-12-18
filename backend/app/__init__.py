@@ -1,0 +1,1 @@
+"""Handaan backend application package."""

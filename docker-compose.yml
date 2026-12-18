@@ -1,0 +1,77 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-handaan}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deploy/.env}
+      POSTGRES_DB: ${POSTGRES_DB:-handaan}
+    volumes:
+      - handaan_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-handaan} -d ${POSTGRES_DB:-handaan}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - handaan_internal
+
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    volumes:
+      - handaan_ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 20s
+      timeout: 10s
+      retries: 5
+    networks:
+      - handaan_internal
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    environment:
+      APP_ENV: production
+      DEBUG: "false"
+      SERVER_HOST: "0.0.0.0"
+      SERVER_PORT: "8000"
+      SLM_PROVIDER: ${SLM_PROVIDER:-ollama}
+      SLM_BASE_URL: http://ollama:11434
+      SLM_MODEL_NAME: ${SLM_MODEL_NAME:-qwen2.5:3b}
+      FIREBASE_CREDENTIALS_PATH: /run/secrets/firebase-adminsdk.json
+    volumes:
+      - ./backend/handaan-ba515-firebase-adminsdk-fbsvc-56ee6ddd57.json:/run/secrets/firebase-adminsdk.json:ro
+    ports:
+      # Bind to localhost only so Cloudflare Tunnel / local reverse proxy is the sole ingress
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ollama:
+        condition: service_started
+    networks:
+      - handaan_internal
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    profiles: ["tunnel"]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN:?Set CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      - api
+    networks:
+      - handaan_internal
+
+volumes:
+  handaan_pg_data:
+  handaan_ollama_data:
+
+networks:
+  handaan_internal:
+    driver: bridge

@@ -1,0 +1,67 @@
+﻿# Environment variables and secrets
+.env
+.env.*
+!.env.example
+!.env.template
+!.env.production.example
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Flutter and Dart
+.dart_tool/
+.pub-cache/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Node.js / Firebase Functions
+node_modules/
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Local configuration
+local.properties
+*.log
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Private credentials and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+*service-account*.json
+firebase-adminsdk*.json
+
+# Android signing
+key.properties
+*.jks
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Firebase Functions generated files
+functions/lib/
+functions/node_modules/

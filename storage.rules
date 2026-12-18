@@ -1,0 +1,38 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function isAllowedDocument() {
+      return request.resource.contentType.matches('image/.*') ||
+        request.resource.contentType == 'application/pdf';
+    }
+
+    // Private customer KYC verification documents (Valid ID, Face Scan).
+    // Never publicly readable.
+    match /verifications/{uid}/{fileName} {
+      allow read: if isOwner(uid);
+      allow write: if isOwner(uid) &&
+        request.resource.size <= 10 * 1024 * 1024 &&
+        isAllowedDocument();
+    }
+
+    // Private vendor application documents (Business Portfolio, Permits).
+    // Never publicly readable.
+    match /vendor_applications/{uid}/{allPaths=**} {
+      allow read: if isOwner(uid);
+      allow write: if isOwner(uid) &&
+        request.resource.size <= 25 * 1024 * 1024 &&
+        isAllowedDocument();
+    }
+
+    // Default deny all other Storage paths.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
